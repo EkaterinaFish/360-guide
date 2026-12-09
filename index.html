@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>360° ГИД — Екатеринбург</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <a class="brand" href="#home" aria-label="360° ГИД — главная">
+        <img src="assets/logo.svg" alt="" width="96" height="61">
+        <span><strong>360° ГИД</strong><small>Веб-тренажёр экскурсовода<br>по Екатеринбургу</small></span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a class="nav-current" href="#home" aria-current="page">Главная</a>
+        <a href="#about">О тренажёре</a>
+        <a href="#demo">Демо-маршрут</a>
+        <button type="button" class="nav-try" data-panel="start">Попробовать <span aria-hidden="true">→</span></button>
+      </nav>
+    </header>
+    <main id="content">
+      <div id="home" data-view>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Исследуй <span>Екатеринбург</span></h1>
+          <p>Интерактивный тренажёр для изучения города, отработки навыков экскурсовода и проверки знаний.</p>
+          <button class="primary" type="button" data-panel="start">Попробовать тренажёр <span aria-hidden="true">→</span></button>
+        </div>
+        <img class="hero-image" src="assets/city.jpg" alt="Панорама Екатеринбурга с Домом Севастьянова и небоскрёбом Высоцкий">
+      </section>
+      <section class="features" aria-label="Возможности тренажёра">
+        <article class="feature feature-blue"><img src="assets/charm_map-pin.svg" alt=""><p>Виртуальные<br>панорамы 360°</p></article>
+        <article class="feature feature-pink"><img src="assets/coolicons_graduation-cap.svg" alt=""><p>Практические<br>задания</p></article>
+        <article class="feature feature-cream"><img src="assets/hugeicons_chart-no-axes-combined.svg" alt=""><p>Проверка<br>знаний</p></article>
+        <article class="feature feature-lilac"><img src="assets/akar-icons_map.svg" alt=""><p>Проверка<br>знаний</p></article>
+      </section>
+          </div>
+      <div id="about" data-view class="about-main" hidden>
+      <section class="about-hero" aria-labelledby="about-title">
+        <div class="about-copy">
+          <h1 id="about-title">О тренажёре</h1>
+          <h2>От теории к практике</h2>
+          <p>«360° ГИД» — интерактивный образовательный тренажёр для подготовки экскурсоводов с использованием виртуальных панорам Екатеринбурга и практических заданий.</p>
+          <p>Тренажёр предназначен для студентов и преподавателей специальности «Туризм и гостеприимство» и позволяет отрабатывать профессиональные навыки в виртуальной городской среде.</p>
+          <button class="primary" type="button" data-panel="start">Попробовать тренажёр <span aria-hidden="true">→</span></button>
+        </div>
+        <img class="about-image" src="assets/about.jpg" alt="Иллюстрация обучения с интерактивной картой города">
+      </section>
+      <section class="learning" aria-labelledby="learning-title">
+        <h2 id="learning-title">Как проходит обучение</h2>
+        <div class="learning-grid">
+          <article class="learning-card feature-blue"><span class="step-number">01</span><div><h3>Ознакомление</h3><p>Изучение объектов города, панорам и исторических материалов.</p></div></article>
+          <article class="learning-card feature-pink"><span class="step-number">02</span><div><h3>Тренировка</h3><p>Выполнение практических заданий с подсказками наставника.</p></div></article>
+          <article class="learning-card feature-cream"><span class="step-number">03</span><div><h3>Экзамен</h3><p>Самостоятельная проверка знаний и профессиональных навыков.</p></div></article>
+        </div>
+      </section>
+          </div>
+      <section id="demo" data-view hidden aria-labelledby="demo-title">
+        <p class="demo-kicker">Демонстрационный маршрут</p>
+        <h1 id="demo-title">Дом Севастьянова</h1>
+        <div class="demo-grid">
+          <img class="demo-photo" src="assets/sevastyanov.jpg" alt="Дом Севастьянова">
+          <div class="demo-copy">
+            <h2>О маршруте</h2>
+            <p>Познакомьтесь с одной из главных архитектурных достопримечательностей Екатеринбурга и попробуйте себя в роли экскурсовода.</p>
+            <h2>Что вас ждёт:</h2>
+            <ul class="demo-list">
+              <li><img src="assets/akar-icons_circle-check.svg" alt="">Интерактивная панорама 360°</li>
+              <li><img src="assets/akar-icons_circle-check.svg" alt="">История и архитектура объекта</li>
+              <li><img src="assets/akar-icons_circle-check.svg" alt="">Практические задания экскурсовода</li>
+            </ul>
+          </div>
+        </div>
+        <h2 class="mode-heading">Выберите режим прохождения</h2>
+        <div class="mode-grid">
+          <article class="mode-card"><span class="mode-number">01</span><div><h3>Ознакомление</h3><p>Изучение объекта и исторических материалов.</p></div><a class="mode-button" href="#intro">Начать →</a></article>
+          <article class="mode-card mode-pink"><span class="mode-number">02</span><div><h3>Тренировка</h3><p>Выполнение практических заданий.</p></div><button class="mode-button" type="button" data-panel="training">Начать →</button></article>
+        </div>
+      </section>
+      <section id="intro" data-view hidden aria-label="Режим ознакомления">
+        <header class="intro-header">
+          <a class="intro-back" href="#demo">← Назад</a>
+          <div class="intro-name"><h1>Дом Севастьянова</h1><p>Режим ознакомления</p></div>
+          <div class="intro-progress"><div><span>Изучено точек</span><strong id="intro-count">0 из 3</strong></div><progress id="intro-progress" value="0" max="3" aria-label="Изучено точек"></progress></div>
+        </header>
+        <div class="intro-grid">
+          <div id="panorama-shell">
+            <div id="panorama-container"><iframe src="panorama/index.html" title="Интерактивная панорама Яндекс Карт" loading="lazy" style="display:block;width:100%;height:100%;border:0"></iframe></div>
+            <span class="pano-label">Панорама 360°</span>
+            <button id="fullscreen-toggle" type="button" aria-label="Развернуть панораму" aria-pressed="false"><img src="assets/doodle-icons_maximize.svg" alt=""><svg hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6"/></svg><span class="fullscreen-label" hidden>Свернуть панораму</span></button>
+            <span class="pano-hint">Вращайте панораму мышью</span>
+          </div>
+          <aside class="intro-side">
+            <div class="mentor"><span class="mentor-icon"><img src="assets/hugeicons_user-round.svg" alt=""></span><div><h2>Виртуальный наставник</h2><p>Ваш помощник</p></div></div>
+            <div class="mentor-message">Добро пожаловать! Сегодня мы познакомимся с Домом Севастьянова.<br>Осмотрите здание и найдите интерактивные точки на панораме.</div>
+            <div class="portfolio"><h2>Портфель экскурсовода</h2>
+              <button id="material-history" type="button" data-panel="history"><img src="assets/akar-icons_book-open.svg" alt="">История объекта<span aria-hidden="true">›</span></button>
+              <button id="material-photos" type="button" data-panel="photos"><img src="assets/fa-regular_images.svg" alt="">Архивные фотографии<span aria-hidden="true">›</span></button>
+              <button id="material-architecture" type="button" data-panel="architecture"><img src="assets/hugeicons_landmark.svg" alt="">Архитектурные особенности<span aria-hidden="true">›</span></button>
+            </div>
+            <button id="intro-continue" class="mode-button" type="button" data-panel="continue">Продолжить →</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+    <h2 id="panel-title"></h2><p id="panel-text"></p>
+  </dialog>
+</body>
+</html>
