@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Веб-тренажёр Екатеринбург</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script defer
+        src="https://api-maps.yandex.ru/2.1/?apikey=d1ed16a0-dbfd-4508-8525-e572a8acfb34&amp;lang=ru_RU">
+    </script>
+
+    <script defer src="app.js"></script>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Веб-тренажёр Екатеринбург</h1>
+        <span id="progress">Пройдено: 0 / 1</span>
+    </header>
+
+    <main class="trainer">
+
+        <div id="panorama"></div>
+
+        <p id="status" role="status">
+            Загрузка панорамы...
+        </p>
+
+        <button id="checkpoint"
+                class="checkpoint"
+                type="button"
+                aria-label="Открыть контрольную точку 1"
+                hidden>
+            1
+        </button>
+
+    </main>
+
+    <dialog id="task-window">
+        <h2>Контрольная точка № 1</h2>
+
+        <p>
+            Это тестовое задание веб-тренажёра.
+            Осмотритесь на панораме.
+        </p>
+
+        <button id="complete-task" type="button">
+            Завершить задание
+        </button>
+
+        <button id="close-task" type="button">
+            Закрыть
+        </button>
+    </dialog>
+
+</body>
+</html>
