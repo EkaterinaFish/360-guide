@@ -46,9 +46,11 @@ function init() {
 
                 status.hidden = true;
                 checkpoint.hidden = false;
+                const group = mountGroupPlacement(player);
 
                 player.events.add("error", function () {
                     checkpoint.hidden = true;
+                    group.setVisible(false);
 
                     showStatus(
                         "Произошла ошибка отображения панорамы."
@@ -58,8 +60,9 @@ function init() {
                 player.events.add(
                     "panoramachange",
                     function () {
-                        checkpoint.hidden =
-                            player.getPanorama() !== panoramas[0];
+                        const atCheckpoint = player.getPanorama() === panoramas[0];
+                        checkpoint.hidden = !atCheckpoint;
+                        group.setVisible(atCheckpoint);
                     }
                 );
 

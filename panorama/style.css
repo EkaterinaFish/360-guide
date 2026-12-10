@@ -43,6 +43,54 @@ body {
     height: 100%;
 }
 
+#group-placement {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.group-reset {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    color: #172529;
+    background: white;
+    box-shadow: 0 1px 5px #17252966;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.guide-figure {
+    position: absolute;
+    width: clamp(42px, 8vw, 60px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+    pointer-events: auto;
+    transform-origin: 50% 96%;
+    transform: translate(-50%, -96%) scale(var(--figure-scale, 1));
+}
+
+.guide-figure:active { cursor: grabbing; }
+.guide-figure svg {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 3px #172529);
+}
+.guide-figure:hover svg, .guide-figure:focus-visible svg {
+    filter: drop-shadow(0 0 4px #0e7490);
+}
+
 #status {
     position: absolute;
     top: 16px;

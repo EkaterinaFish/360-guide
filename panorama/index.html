@@ -14,6 +14,7 @@
         src="https://api-maps.yandex.ru/2.1/?apikey=d1ed16a0-dbfd-4508-8525-e572a8acfb34&amp;lang=ru_RU">
     </script>
 
+    <script defer src="group-placement.js"></script>
     <script defer src="app.js"></script>
 </head>
 <body>
@@ -26,6 +27,31 @@
     <main class="trainer">
 
         <div id="panorama"></div>
+        <div id="group-placement" hidden>
+            <button type="button" class="group-reset">Собрать группу</button>
+        </div>
+        <template id="guide-figure">
+            <button class="guide-figure" type="button">
+                <svg viewBox="0 0 64 104" aria-hidden="true">
+                    <defs>
+                        <linearGradient x2="95%" y2="35%">
+                            <stop offset="0" stop-color="#fff"/>
+                            <stop offset=".47" stop-color="#fafcfc"/>
+                            <stop offset="1" stop-color="#a8b7bc"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="32" cy="99" rx="26" ry="5" fill="#132529" opacity=".38"/>
+                    <g>
+                        <rect x="19" y="58" width="12" height="39" rx="6"/>
+                        <rect x="33" y="58" width="12" height="39" rx="6"/>
+                        <rect x="10" y="34" width="12" height="35" rx="6" transform="rotate(10 16 35)"/>
+                        <rect x="42" y="34" width="12" height="35" rx="6" transform="rotate(-10 48 35)"/>
+                        <rect x="18" y="30" width="28" height="41" rx="12"/>
+                        <circle cx="32" cy="17" r="13"/>
+                    </g>
+                </svg>
+            </button>
+        </template>
 
         <p id="status" role="status">
             Загрузка панорамы...
