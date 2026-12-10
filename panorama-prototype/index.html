@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Расстановка экскурсионной группы</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="location">Екатеринбург · Дом Севастьянова</p>
+      <h1>Расстановка группы</h1>
+      <p>Перетащите фигурки. Чтобы повернуть обзор, потяните фон.</p>
+    </header>
+    <section id="stage" aria-label="Панорама">
+      <canvas id="demo" aria-label="Условная демонстрационная сцена" tabindex="0"></canvas>
+      <div id="player"></div>
+      <div id="figures" aria-label="Экскурсанты"></div>
+      <div id="mode" role="status">Деморежим</div>
+    </section>
+    <div class="toolbar" role="group" aria-label="Управление обзором">
+      <button id="left" aria-label="Повернуть влево">←</button>
+      <button id="right" aria-label="Повернуть вправо">→</button>
+      <button id="out" aria-label="Отдалить">−</button>
+      <button id="in" aria-label="Приблизить">+</button>
+      <button id="reset">Сбросить расстановку</button>
+    </div>
+    <p id="camera"></p>
+    <ol id="coordinates" aria-label="Угловые координаты фигурок"></ol>
+  </main>
+  <template id="figure-template">
+    <button class="figure" type="button">
+      <svg viewBox="0 0 64 104" aria-hidden="true">
+        <ellipse cx="32" cy="99" rx="26" ry="5" fill="#132529" opacity=".38"/>
+        <defs>
+          <linearGradient x2="95%" y2="35%">
+            <stop offset="0" stop-color="#fff"/>
+            <stop offset=".47" stop-color="#fafcfc"/>
+            <stop offset="1" stop-color="#a8b7bc"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <rect x="19" y="58" width="12" height="39" rx="6"/>
+          <rect x="33" y="58" width="12" height="39" rx="6"/>
+          <rect x="10" y="34" width="12" height="35" rx="6" transform="rotate(10 16 35)"/>
+          <rect x="42" y="34" width="12" height="35" rx="6" transform="rotate(-10 48 35)"/>
+          <rect x="18" y="30" width="28" height="41" rx="12"/>
+          <circle cx="32" cy="17" r="13"/>
+        </g>
+      </svg>
+    </button>
+  </template>
+</body>
+</html>
