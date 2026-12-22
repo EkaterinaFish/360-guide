@@ -1,0 +1,89 @@
+.lesson {
+  background: radial-gradient(circle at 100% 0, #dce9f9 0 12rem, transparent 12.1rem) no-repeat, #f5f5f7;
+  padding: clamp(12px, 3vw, 36px);
+  line-height: 1.65;
+}
+.lesson-head, .lesson main { max-width: 1030px; margin: auto; }
+.lesson-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:15px 25px;
+  background:white;
+  border-radius:28px;
+  font-size:15px;
+}
+.lesson-head a, .lesson nav a { font-weight:700; color:var(--blue); }
+.lesson .eyebrow { margin:36px 0 4px; font-size:16px; font-weight:800; color:var(--red); }
+.lesson h1, .lesson h2, .lesson h3 { margin:0; line-height:1.2; text-wrap:balance; }
+.lesson h1 { font-size:clamp(34px,5vw,62px); letter-spacing:-.04em; }
+.lesson nav { display:flex; flex-wrap:wrap; gap:8px; margin:26px 0; }
+.lesson nav a, .lesson .next {
+  display:inline-block;
+  padding:10px 19px;
+  border-radius:28px;
+  font-size:16px;
+  background:white;
+}
+.lesson nav [aria-current], .lesson .next { background:var(--blue); color:white; font-weight:700; }
+.lesson nav a:hover, .lesson .next:hover { background:#28394f; color:white; }
+.lesson article {
+  background:white;
+  border-radius:26px;
+  padding:clamp(20px,5vw,65px);
+  font-size:clamp(16px,1.7vw,18px);
+}
+.lesson article > * { max-width:74ch; margin-inline:auto; }
+.lesson article > h2 { font-size:clamp(25px,3vw,36px); max-width:38ch; margin:0; }
+.lesson article > h3 { margin-top:1.7em; }
+.lesson h3 { font-size:clamp(21px,2.2vw,26px); }
+.lesson .lead { font-size:1.1em; }
+.lesson article a:not(.next,.photo) { color:#345f91; text-decoration:underline; text-underline-offset:3px; }
+.lesson article > .wide, .lesson article > .timeline, .lesson article > .details { max-width:none; }
+.lesson figure { margin-block:28px; }
+.lesson img { display:block; width:100%; border-radius:16px; }
+.lesson figcaption, .lesson small, .lesson .refs { color:#526278; font-size:14px; }
+.lesson figcaption { margin-top:9px; }
+.lesson article aside { padding:20px; border-radius:16px; background:#e6eff9; }
+.lesson aside strong { display:block; margin-bottom:6px; }
+.lesson .next { margin-top:30px; }
+.timeline { list-style:none; padding:0 0 0 1.35rem; }
+.timeline li, .details section {
+  display:grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-items:center;
+  gap:clamp(20px,3vw,36px);
+}
+.timeline li {
+  position:relative;
+  border-left:2px solid #c6d6e8;
+  padding:22px 0 22px clamp(18px,3vw,38px);
+}
+.timeline li::before {
+  content:"";
+  position:absolute;
+  top:34px;
+  left:-8px;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--blue);
+}
+.timeline b { display:block; margin-bottom:7px; color:var(--red); font-size:16px; }
+.timeline p, .details p { margin:10px 0 0; font-size:17px; }
+.timeline small { display:block; margin-top:10px; }
+.timeline .photo { display:block; background:#eff4fa; color:var(--blue); border-radius:16px; }
+.timeline .photo:hover { background:#dfebf7; }
+.timeline span { padding:9px 14px; display:block; font-size:14px; font-weight:700; }
+.details section { padding:24px 0; border-top:1px solid #dfe6ee; }
+.details svg { display:block; width:100%; height:auto; overflow:hidden; border-radius:16px; }
+.details section:nth-child(2) svg { width:min(100%,240px); margin:auto; }
+@media (max-width:680px) {
+  .lesson-head { padding:12px 16px; gap:4px; font-size:14px; }
+  .lesson nav a, .lesson .next { font-size:14px; padding:9px 12px; }
+  .timeline li, .details section { grid-template-columns:1fr; gap:14px; }
+  .timeline { padding-left:7px; }
+  .lesson .eyebrow { margin-top:24px; }
+}
