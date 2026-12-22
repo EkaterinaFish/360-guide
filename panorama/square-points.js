@@ -31,11 +31,11 @@ const squareFrame = {
 const radians = Math.PI / 180;
 
 // Переход от координат на снимке к направлению луча с учётом наклона камеры.
-function squareRay(point, reference) {
+function pointRay(point, reference, sceneFrame) {
     const [bearing, pitch] = reference.direction.map(angle => angle * radians);
     const [halfX, halfY] = reference.span.map(angle => Math.tan(angle * radians / 2));
-    const right = (2 * point.x / squareFrame.width - 1) * halfX;
-    const up = (1 - 2 * point.y / squareFrame.height) * halfY;
+    const right = (2 * point.x / sceneFrame.width - 1) * halfX;
+    const up = (1 - 2 * point.y / sceneFrame.height) * halfY;
     const forward = Math.cos(pitch) - up * Math.sin(pitch);
     return {
         bearing: bearing + Math.atan2(right, forward),
@@ -44,7 +44,7 @@ function squareRay(point, reference) {
     };
 }
 
-function attachSquarePoints(player, reference) {
+function attachStudyPoints(player, reference, sceneFrame) {
     const layer = document.getElementById("study-points");
     const card = document.getElementById("point-card");
     const close = document.getElementById("point-close");
@@ -67,7 +67,7 @@ function attachSquarePoints(player, reference) {
         if (previous === item) return;
         active = item;
         const {point, button} = item;
-        kind.textContent = point.history ? "История здания" : "Архитектура";
+        kind.textContent = point.history ? "История места" : (sceneFrame.category || "Архитектура");
         title.textContent = point.title;
         text.textContent = point.text;
         card.classList.toggle("history", !!point.history);
@@ -79,7 +79,7 @@ function attachSquarePoints(player, reference) {
         close.focus({preventScroll: true});
     }
 
-    const items = squareFrame.points.map(point => {
+    const items = sceneFrame.points.map(point => {
         const pin = document.createElement("div");
         pin.className = "study-pin" + (point.history ? " history" : "");
         const line = document.createElement("span");
@@ -87,14 +87,14 @@ function attachSquarePoints(player, reference) {
         const button = document.createElement("button");
         button.className = "point-button";
         button.type = "button";
-        button.setAttribute("aria-label", (point.history ? "История. " : "Архитектура. ") + point.title);
+        button.setAttribute("aria-label", (point.history ? "История. " : (sceneFrame.category || "Архитектура") + ". ") + point.title);
         button.setAttribute("aria-controls", card.id);
         button.setAttribute("aria-expanded", "false");
         button.title = point.title;
         button.textContent = point.history ? "i" : "+";
         pin.append(line, button);
         layer.insertBefore(pin, card);
-        const item = {point, pin, line, button, ray: squareRay(point, reference)};
+        const item = {point, pin, line, button, ray: pointRay(point, reference, sceneFrame)};
         button.addEventListener("click", () => toggle(item));
         return item;
     });

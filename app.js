@@ -5,16 +5,8 @@ const text = document.getElementById('panel-text');
 const sourceLink = document.getElementById('panel-source');
 for (const button of document.querySelectorAll('[data-panel]')) {
   button.addEventListener('click', () => {
-    if (currentRouteStop === 0) {
-      location.href = 'square1905.html#' + button.dataset.panel;
-      return;
-    }
-    const content = routeMaterials[currentRouteStop][button.dataset.panel];
-    title.textContent = content.title;
-    text.textContent = content.text;
-    sourceLink.hidden = !content.source;
-    if (content.source) sourceLink.href = content.source;
-    panel.showModal();
+    const page = currentRouteStop === 0 ? 'square1905.html' : 'lesson.html?stop=' + routeStops[currentRouteStop].id;
+    location.href = page + '#' + button.dataset.panel;
   });
 }
 
@@ -93,7 +85,14 @@ for (const button of viewButtons) {
 const views = document.querySelectorAll('[data-view]');
 const links = document.querySelectorAll('.nav a[href^="#"]');
 function showView() {
-  const requested = location.hash.slice(1);
+  const [requested, id] = location.hash.slice(1).split('/');
+  if (requested === 'intro') {
+    const position = Math.max(0, routeStops.findIndex(stop => stop.id === id));
+    if (position !== currentRouteStop) {
+      currentRouteStop = position;
+      renderRouteStop();
+    }
+  }
   if (requested !== 'intro' && document.body.classList.contains('intro-active')) {
     document.getElementById('mentor-stop').click();
   }
@@ -101,6 +100,7 @@ function showView() {
   document.body.classList.toggle('intro-active', active === 'intro');
   if (active !== 'intro' && document.fullscreenElement === document.getElementById('panorama-shell')) document.exitFullscreen().catch(console.error);
   for (const view of views) view.hidden = view.id !== active;
+  if (active === 'intro') showStopView();
   for (const link of links) {
     const section = active === 'historic' ? 'demo' : active;
     const selected = link.hash === '#' + section && !link.classList.contains('nav-try');
@@ -121,14 +121,10 @@ for (const link of document.querySelectorAll('a[href^="#"]')) {
 }
 window.addEventListener('popstate', showView);
 window.addEventListener('hashchange', showView);
-showView();
 
 const routeStops = [
-  {title:'Площадь 1905 года', point:[56.83789,60.59722], image:'../assets/historic-stop-1.png', note:'Посмотрите на башню с часами. Как выглядела площадь, когда этих часов ещё не было? Давайте проследим, как торговые ряды превратились в здание городской администрации.'},
-  {title:'Плотинка', point:[56.838074,60.603497], image:'../assets/historic-stop-2.png', note:'На Плотинке обратите внимание на связь истории города с рекой Исеть и старой заводской плотиной.'},
-  {title:'Дом Севастьянова', point:[56.838961,60.605783], image:'../assets/historic-stop-3.png', note:'Осмотрите Дом Севастьянова на панораме и опишите его внешний облик и заметные архитектурные детали.'},
-  {title:'Памятник Татищеву и де Геннину', point:[56.83819,60.60585], image:'../assets/historic-stop-4.png', note:'У памятника основателям Екатеринбурга расскажите, почему их имена связаны с историей города.'},
-  {title:'Водонапорная башня', point:[56.837955,60.605453], image:'../assets/historic-stop-5.png', note:'Завершите маршрут у водонапорной башни. Обратите внимание на её промышленное прошлое и современное место в городском пространстве.'}
+  {id:'square1905', title:'Площадь 1905 года', point:[56.83789,60.59722], image:'../assets/historic-stop-1.png', note:'Посмотрите на башню с часами. Как выглядела площадь, когда этих часов ещё не было? Давайте проследим, как торговые ряды превратились в здание городской администрации.'},
+  ...historicLessons
 ];
 const routeMaterials = [
   {
@@ -144,28 +140,9 @@ const routeMaterials = [
       [/назва|наз[ыа]в|переимен|митинг|октябр|революц|1905|1919|истори/, null]
     ]
   },
-  {
-    history:{title:'Плотинка',text:'Исторический сквер и Плотинка — место, с которого начинался Екатеринбург. Здесь располагался завод, давший начало городу.',source:'https://m-i-e.ru/progulki23'},
-    photos:{title:'Что рассмотреть на Плотинке',text:'На фото видны вода, прогулочная территория и линии старой плотины. Предложите группе сравнить промышленную функцию места с его нынешним обликом.'},
-    architecture:{title:'Заводская плотина',text:'Расскажите о связи плотины с историей Екатеринбургского завода. Покажите, как гидротехническое сооружение стало частью городского ландшафта.'}
-  },
-  {
-    history:{title:'Дом Севастьянова',text:'Каменный дом в историческом центре известен угловой ротондой и бельведером. Его история начинается в начале XIX века.',source:'https://xn--80aacihbsaadt3bf2agdeshz.xn--p1ai/page389988.html'},
-    photos:{title:'Что рассмотреть на панораме',text:'Найдите ротонду, верхний бельведер и различия в оформлении фасадов. Поверните панораму, чтобы осмотреть здание с разных сторон.'},
-    architecture:{title:'Архитектурные особенности',text:'У здания выразительный угловой объём с ротондой и бельведером. При объяснении предложите группе сравнить декоративные элементы разных частей фасада.',source:'https://xn--80aacihbsaadt3bf2agdeshz.xn--p1ai/page389988.html'}
-  },
-  {
-    history:{title:'Памятник Татищеву и де Геннину',text:'Памятник посвящён основателям Екатеринбурга. Его открыли в 1998 году, к 275-летию города.',source:'https://eng.m-i-e.ru/tproduct/1438246511-845461991771-monument-to-vasily-tatishchev-and-wilhel'},
-    photos:{title:'Что рассмотреть у памятника',text:'На постаменте изображены две фигуры. Предложите экскурсантам рассмотреть их одежду и определить, кто из основателей изображён в треуголке.'},
-    architecture:{title:'Композиция памятника',text:'Две бронзовые фигуры обращены к Историческому скверу. В их руках — план города. Этот ракурс связывает монумент с местом, где начинался Екатеринбург.',source:'https://eng.m-i-e.ru/tproduct/1438246511-845461991771-monument-to-vasily-tatishchev-and-wilhel'}
-  },
-  {
-    history:{title:'Водонапорная башня',text:'Башня на Плотинке стала филиалом Музея истории Екатеринбурга в 1995 году. В 1940–1960-х годах её переоборудовали под жилые квартиры.',source:'https://m-i-e.ru/project-tower'},
-    photos:{title:'Что рассмотреть у башни',text:'Сравните кирпичный нижний ярус и деревянную верхнюю часть. Обратите внимание, как башня выделяется на фоне окружающей застройки.'},
-    architecture:{title:'Башня и её новое назначение',text:'Сегодня внутри находится музей, посвящённый истории Плотинки и самой башни. Экспозиция рассказывает и о промышленной территории, и о семьях, живших здесь.',source:'https://m-i-e.ru/project-tower'}
-  }
+  ...historicLessons
 ];
-let currentRouteStop = 0;
+let currentRouteStop = Math.max(0, routeStops.findIndex(stop => stop.id === location.hash.split('/')[1]));
 const stopTitle = document.getElementById('intro-stop-title');
 const stopMessage = document.getElementById('intro-message');
 const stopCount = document.getElementById('intro-count');
@@ -176,11 +153,10 @@ const previousStop = document.getElementById('intro-prev');
 const nextStop = document.getElementById('intro-continue');
 function showStopView() {
   const stop = routeStops[currentRouteStop];
-  const isSquare = currentRouteStop === 0;
-  panoramaShell.querySelector('.pano-hint').hidden = isSquare;
+  panoramaShell.querySelector('.pano-hint').hidden = true;
   panoramaFrame.title = 'Яндекс Панорама — ' + stop.title;
   const url = new URL('panorama/index.html', document.baseURI);
-  if (isSquare) url.searchParams.set('scene', 'square1905');
+  url.searchParams.set('scene', stop.id);
   url.searchParams.set('lat', stop.point[0]);
   url.searchParams.set('lon', stop.point[1]);
   url.searchParams.set('title', stop.title);
@@ -189,13 +165,16 @@ function showStopView() {
 }
 function renderRouteStop() {
   const stop = routeStops[currentRouteStop];
+  if (location.hash.split('/')[0] === '#intro') {
+    history.replaceState(null, '', currentRouteStop ? '#intro/' + stop.id : '#intro');
+  }
   stopTitle.textContent = stop.title;
   stopMessage.textContent = stop.note;
   stopCount.textContent = (currentRouteStop + 1) + ' из ' + routeStops.length;
   stopProgress.value = currentRouteStop + 1;
   previousStop.disabled = currentRouteStop === 0;
   nextStop.textContent = currentRouteStop === routeStops.length - 1 ? 'Завершить маршрут →' : 'Следующая точка →';
-  showStopView();
+  if (!document.getElementById('intro').hidden) showStopView();
   resetMentor();
 }
 previousStop.addEventListener('click', () => {
@@ -212,10 +191,7 @@ nextStop.addEventListener('click', () => {
     location.hash = '#historic';
   }
 });
-document.querySelector('.historic-start[href="#intro"]').addEventListener('click', () => {
-  currentRouteStop = 0;
-  renderRouteStop();
-});
+
 const mentorPlay = document.getElementById('mentor-play');
 const mentorStop = document.getElementById('mentor-stop');
 const mentorChatForm = document.getElementById('mentor-chat-form');
@@ -261,7 +237,7 @@ mentorChatForm.addEventListener('submit', event => {
   if (match) answer = match[1] ?? materials.history.text;
   else if (/фото|раньше|стар|архив|сравн/.test(terms)) answer = materials.photos.text;
   else if (/архит|колон|фасад|ротонд|бельвед|стиль|элемент|детал|выгляд|скульптур|карниз|капител/.test(terms)) answer = materials.architecture.text;
-  else answer = materials.answers ? 'В материалах этой остановки нет готового ответа. Можно спросить о названии площади, соборе, Гостином дворе или курантах.' : materials.history.text;
+  else answer = 'В материалах этой остановки нет готового ответа. Попробуйте спросить «' + (materials.sample || 'Когда появились куранты?') + '»';
   mentorChatLog.querySelector('.mentor-note')?.remove();
   const asked = document.createElement('p');
   asked.className = 'mentor-question';
@@ -280,10 +256,11 @@ function resetMentor() {
   mentorChatLog.replaceChildren();
   const note = document.createElement('p');
   note.className = 'mentor-note';
-  note.textContent = currentRouteStop === 0 ? 'Спросите по материалам портфеля, например «Когда появились куранты?»' : 'Спросите об истории, фотографиях или архитектуре этой остановки.';
+  note.textContent = 'Спросите по материалам портфеля, например «' + (routeStops[currentRouteStop].sample || 'Когда появились куранты?') + '»';
   mentorChatLog.append(note);
 }
 renderRouteStop();
+showView();
 window.addEventListener('pagehide', () => { if (!mentorStop.disabled) mentorStop.click(); });
 
 const shell = document.getElementById('panorama-shell');

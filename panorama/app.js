@@ -11,7 +11,10 @@ const status = document.getElementById("status");
 const resetButton = document.getElementById("reset-view");
 const studyPoints = document.getElementById("study-points");
 const panoramaRoot = document.getElementById("panorama");
-const isSquare = parameters.get("scene") === "square1905";
+const sceneId = parameters.get("scene");
+const lesson = historicLessons.find(stop => stop.id === sceneId);
+const studyFrame = lesson ? {width: 720, height: 416, ...lesson.frame}
+    : sceneId === "square1905" ? squareFrame : null;
 
 document.title = "Панорама — " + stopTitle;
 if (parameters.has("photo")) {
@@ -39,29 +42,47 @@ function showFallback(message) {
 // IPanorama: оставляем плееру исходную съёмку и управление обзором,
 // но не передаём связи с другими точками, включая быстрый переход по улице.
 function atOnePosition(source) {
-    return Object.create(source, {
-        getConnectionArrows: { value: () => [] },
-        getConnectionMarkers: { value: () => [] },
-        getGraph: { value: () => null }
-    });
+    return {
+        getAngularBBox: () => source.getAngularBBox(),
+        getCoordSystem: () => source.getCoordSystem(),
+        getDefaultDirection: () => source.getDefaultDirection(),
+        getDefaultSpan: () => source.getDefaultSpan(),
+        getName: () => source.getName(),
+        getPosition: () => source.getPosition(),
+        getTileLevels: () => source.getTileLevels(),
+        getTileSize: () => source.getTileSize(),
+        getConnectionArrows: () => [],
+        getConnectionMarkers: () => [],
+        getMarkers: () => [],
+        getGraph: () => null
+    };
 }
 
-function prepareSquareView(player) {
-    const cityHall = [56.837197, 60.597564, 22];
-    player.lookAt(cityHall);
+function prepareStudyView(player, scene) {
+    const aim = () => lesson ? player.setDirection(studyFrame.direction) : player.lookAt([56.837197, 60.597564, 22]);
+    aim();
     const reference = { direction: player.getDirection(), span: player.getSpan() };
     panoramaRoot.style.width = "";
     panoramaRoot.style.height = "";
     player.fitToViewport();
+    if (studyFrame.zoom) {
+        const ratio = panoramaRoot.clientWidth / panoramaRoot.clientHeight;
+        const vertical = studyFrame.zoom;
+        const horizontal = 360 / Math.PI * Math.atan(ratio * Math.tan(vertical * Math.PI / 360));
+        player.setSpan([horizontal, vertical]);
+    }
     const startSpan = player.getSpan();
     resetButton.addEventListener("click", () => {
         player.setSpan(startSpan);
-        player.lookAt(cityHall);
+        aim();
     });
     resetButton.hidden = false;
-    if (typeof attachSquarePoints === "function") {
-        attachSquarePoints(player, reference);
+    // Если Яндекс заменит точку съёмки, прежние метки укажут на чужие детали.
+    if (lesson && scene.getPosition().slice(0, 2).some((n, i) => Math.abs(n - lesson.point[i]) > 0.000015)) {
+        showStatus("Ракурс съёмки изменился. Изучите детали в портфеле экскурсовода.");
+        return;
     }
+    attachStudyPoints(player, reference, studyFrame);
 }
 
 function init() {
@@ -80,9 +101,9 @@ function init() {
             try {
                 const scene = atOnePosition(panoramas[0]);
                 // На время вычисления направлений воспроизводим размеры кадра разметки.
-                if (isSquare && typeof squareFrame !== "undefined") {
-                    panoramaRoot.style.width = squareFrame.width + "px";
-                    panoramaRoot.style.height = squareFrame.height + "px";
+                if (studyFrame) {
+                    panoramaRoot.style.width = studyFrame.width + "px";
+                    panoramaRoot.style.height = studyFrame.height + "px";
                 }
                 const player = new ymaps.panorama.Player(
                     "panorama",
@@ -94,12 +115,12 @@ function init() {
                         suppressMapOpenBlock: true
                     }
                 );
-                if (isSquare) prepareSquareView(player);
+                status.hidden = true;
+                if (studyFrame) prepareStudyView(player, scene);
                 const initialPanorama = player.getPanorama();
                 player.events.add("panoramachange", () => {
                     if (player.getPanorama() !== initialPanorama) player.setPanorama(initialPanorama);
                 });
-                status.hidden = true;
                 fallbackImage.hidden = true;
                 player.events.add("error", function () {
                     showFallback("Произошла ошибка отображения панорамы.");
