@@ -21,7 +21,17 @@ i{border-radius:9px;flex:1;background:#e6ebf2;height:7px}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(326px,28vw,460px);gap:var(--gap);margin-top:var(--gap);min-height:max(555px,calc(100dvh - 3 * var(--gap) - 74px))}
 #stage,aside{border-radius:24px;min-width:0}
 #stage{position:relative;background:#35475e;isolation:isolate;overflow:hidden;min-height:510px}
-#pano,#backup,#surface,#ground,#models{border:0;position:absolute;inset:0;width:100%;height:100%}
+#pano,#wide,#backup,#surface,#ground,#models{border:0;position:absolute;inset:0;width:100%;height:100%}
+body:not(.overview) #wide,.overview #pano{visibility:hidden}
+body:not(.overview) #orientation,.overview:not(.show-task) #exercise,.overview.show-task #orientation,
+.overview #toggle,.overview #ground,.overview #tray,.overview #zones,.overview #handles,.overview #models,
+.overview #offline,.overview #backup{display:none}
+#view-switch{position:absolute;left:16px;top:69px;z-index:3;box-shadow:0 2px 12px #112c4830;border-radius:22px;padding:10px 15px;font-size:14px;background:white;color:var(--ink)}
+.overview:not(.show-task) #view-switch{top:auto;bottom:40px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:13px 24px;font-size:16px}
+#view-switch:hover{background:#e8effa}
+#orientation .mentor p{margin-top:12px}
+#to-group{margin-top:auto;border-radius:30px;background:var(--red);color:white;padding:14px 18px;font-size:16px;width:100%}
+#to-group:hover{background:#922641}
 #backup{background:linear-gradient(to bottom,transparent 30%,#657784 51%,#abc0c8 100%),url("assets/square-city-hall.jpg") center top/100% 65% no-repeat}
 #surface{pointer-events:none;user-select:none;z-index:1}
 #ground{overflow:hidden}
@@ -97,9 +107,16 @@ body.expanded{padding:0;overflow:hidden}
   .tools{top:10px;left:10px;right:10px;gap:5px}
   .tools button,#full{font-size:12px;padding:9px;gap:6px}
   #offline{top:54px}
+  #view-switch{top:55px;left:10px;font-size:12px;padding:9px 13px}
+  .overview:not(.show-task) #view-switch{bottom:32px;font-size:14px}
+  .overview #stage{height:min(54dvh,88vw);min-height:0}
+  .overview.expanded #stage{height:100dvh}
   #notice{top:80px;font-size:13px}
   aside{display:flex;align-items:stretch;padding:16px;gap:12px}
   .label{font-size:13px}
   h2{font-size:24px}
   .person span{width:19px;height:19px;font-size:11px}
+}
+@media(min-width:621px) and (max-width:940px){
+  #orientation #to-group{grid-column:2;grid-row:4}
 }

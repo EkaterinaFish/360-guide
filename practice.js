@@ -12,6 +12,24 @@ let player,heading,drawPeople,ready=false,phase=0,selected=-1,drag,hover=-1;
 let W,H,frame=0,timer,hintLevel=0,guide=false,pickStart=null;
 let placed=[], projected=[],targets=[],tower,activeCenters=[];
 let zonesOn=true;
+const wide=byId('wide'),viewSwitch=byId('view-switch');
+let overview=true, general=null, generalFailed=false;
+function changeView(wantWide){
+  overview=wantWide&&!generalFailed;
+  document.body.classList.toggle('overview',overview);
+  document.body.classList.toggle('show-task',phase!==0);
+  const back=people.some(p=>p>=0)?'Вернуться к группе →':'К расстановке →';
+  byId('to-group').textContent=back;
+  viewSwitch.textContent=overview?phase?'Вид от группы':back:'Общий план';
+  home.hidden=overview?!general:!player;
+  notice.hidden=overview?!!general:ready;
+  notice.textContent='Загружаем панораму…';
+  clearTimeout(timer);
+  cancelDrag();pickStart=null;
+  resize();goHome();
+}
+viewSwitch.onclick=()=>changeView(!overview);
+byId('to-group').onclick=()=>changeView(false);
 const show=(text,good=false)=>{
   message.textContent=text;
   message.classList.toggle('good',good);
@@ -41,13 +59,16 @@ function node(parent,cls,name){
 // Кадр разметки площади 600 × 312, наклон −4°, вертикальное поле 80°.
 // Пересчитываем лучи из кадра разметки в текущий вид Яндекс Панорам.
 function projectFrame(){
-  if(!player)return (x,y)=>({x:W*(.5+(x-300)/420),y:H*(.48+(y-143)/425),visible:true,scale:W/420});
-  const [yaw,pitch]=player.getDirection();
-  const [sx,sy]=player.getSpan();
-  const delta=(heading-yaw)*rad,b=pitch*rad,a=-4*rad;
-  const f=156/Math.tan(40*rad), fx=W/2/Math.tan(sx*rad/2),fy=H/2/Math.tan(sy*rad/2);
+  const active=overview?general?.player:player;
+  if(!active)return (x,y)=>({x:W*(.5+(x-300)/420),y:H*(.48+(y-143)/425),visible:true,scale:W/420});
+  const [yaw,pitch]=active.getDirection();
+  const [sx,sy]=active.getSpan();
+  // Общий план размечен отдельно по кадру 405 × 284 с горизонтальной камерой.
+  const [cx,cy,angle,azimuth]=overview?[202.5,142,0,general.head]:[300,156,-4,heading];
+  const delta=(azimuth-yaw)*rad,b=pitch*rad,a=angle*rad;
+  const f=cy/Math.tan(40*rad), fx=W/2/Math.tan(sx*rad/2),fy=H/2/Math.tan(sy*rad/2);
   return (x,y)=>{
-    const right=(x-300)/f, up=(156-y)/f;
+    const right=(x-cx)/f, up=(cy-y)/f;
     const z=Math.cos(a)-up*Math.sin(a), v=Math.sin(a)+up*Math.cos(a);
     const forward=z*Math.cos(delta)-right*Math.sin(delta);
     const depth=forward*Math.cos(b)+v*Math.sin(b);
@@ -58,7 +79,12 @@ function projectFrame(){
 }
 function goHome(){
   if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'start'});
-  if(player){
+  if(overview&&general){
+    const vertical=Math.min(80,Math.max(64,2*Math.atan(.98*H/W)/rad));
+    const horizontal=2*Math.atan(Math.tan(vertical*rad/2)*W/H)/rad;
+    general.player.setSpan([horizontal,vertical]);
+    general.player.setDirection([general.head+2,7]);
+  }else if(!overview&&player){
     const height=phase===1?73:80;
     const vertical=Math.max(height,2*Math.atan(.89*H/W)/rad);
     const horizontal=2*Math.atan(Math.tan(vertical*rad/2)*W/H)/rad;
@@ -69,7 +95,8 @@ function goHome(){
 }
 function resize(){
   W=stage.clientWidth;H=stage.clientHeight;
-  if(player)player.fitToViewport();
+  if(overview)general?.player.fitToViewport();
+  else player?.fitToViewport();
   drawSoon();
 }
 function polygon(project,coords,fill,stroke,dash=''){
@@ -80,9 +107,14 @@ function polygon(project,coords,fill,stroke,dash=''){
 function draw(){
   frame=0;
   const project=projectFrame();
+  const target=byId('target');
+  tower=overview?project(209,91):project(298,80);
+  target.hidden=!(tower.visible&&(phase===2||(phase===1&&guide)));
+  target.classList.toggle('hint',phase===1);
+  position(target,tower);
+  if(overview)return;
   projected=places.map(p=>project(...p));
   activeCenters=zones.map(p=>project(...p));
-  tower=project(298,80);
   const showZones=phase===0&&(zonesOn||drag?.moving);
   const gap=Math.min(77,(W-32)/5,H*.15), baseline=H-37;
   const dockH=Math.min(H*(H<500 ? .142 : .16),gap*1.35);
@@ -135,10 +167,6 @@ function draw(){
   });
   ground.innerHTML=svg;
   drawPeople?.(W,H,placed);
-  const target=byId('target');
-  target.hidden=!(tower.visible&&(phase===2||(phase===1&&guide)));
-  target.classList.toggle('hint',phase===1);
-  position(target,tower);
 }
 function counters(){
   const n=people.filter(p=>p>=0).length;
@@ -259,7 +287,8 @@ function task(step){
     'Сначала дайте группе ориентир. Например, предложите посмотреть над главным входом.',
     'Закрепите показ короткой фразой. Например, «Посмотрите на башню над центром фасада. В 1954 году на ней установили куранты».'][step],step===2);
   notice.hidden=true;
-  if(step!==2)goHome();
+  if(step!==2)changeView(step===1&&!!general);
+  else document.body.classList.add('show-task');
   if(!player)byId('step').textContent='Расстановка · схема';
   counters();
 }
@@ -327,9 +356,9 @@ function pick(e){
   pickStart=null;
   if(!wasClick||e.target.closest('a,button'))return;
   const p=projectFrame();
-  const top=p(299,29),base=p(298,111);
+  const top=overview?p(209,26):p(299,29),base=overview?p(209,108):p(298,111);
   const x=e.clientX,y=e.clientY;
-  if(tower.visible&&Math.abs(x-tower.x)<Math.max(19,tower.scale*15)&&y>top.y-6&&y<base.y+6){
+  if(tower.visible&&Math.abs(x-tower.x)<Math.max(19,tower.scale*(overview?12:15))&&y>top.y-6&&y<base.y+6){
     task(2);flash('Верно! Это башня с курантами.');
     if(document.body.classList.contains('expanded'))expand();
   } else {
@@ -337,20 +366,23 @@ function pick(e){
     show(text);flash(text);
   }
 }
+function bindPlayer(data,iframe){
+  data.player.events.add('directionchange',drawSoon);
+  data.player.events.add('spanchange',drawSoon);
+  const doc=iframe.contentDocument;
+  doc.addEventListener('pointerdown',e=>{pickStart={id:e.pointerId,x:e.clientX,y:e.clientY}},true);
+  doc.addEventListener('pointerup',pick,true);
+  doc.addEventListener('keydown',escape);
+}
 function begin(data){
   if(ready&&!player)return;
   if(data&&Math.abs(data.position[0]-56.838018)<.00001&&Math.abs(data.position[1]-60.596477)<.000015){
     player=data.player;
     heading=data.head;
-    player.events.add('directionchange',drawSoon);
-    player.events.add('spanchange',drawSoon);
-    const doc=pano.contentDocument;
-    doc.addEventListener('pointerdown',e=>{pickStart={id:e.pointerId,x:e.clientX,y:e.clientY}},true);
-    doc.addEventListener('pointerup',pick,true);
-    doc.addEventListener('keydown',escape);
+    bindPlayer(data,pano);
   } else {
     player=null;
-    pano.hidden=home.hidden=true;
+    pano.hidden=true;
     byId('offline').hidden=byId('backup').hidden=false;
     if(phase)task(0);
     show('Пока Яндекс Панорама недоступна, потренируйтесь на условной схеме. Для задания с башней обновите страницу при доступе к панораме.');
@@ -359,9 +391,25 @@ function begin(data){
   ready=true;
   byId('surface').hidden=false;
   check.disabled=false;
-  notice.hidden=true;
-  resize();goHome();counters();
+  if(!overview)changeView(false);
+  counters();
 }
+function noOverview(){
+  generalFailed=true;
+  general=null;
+  viewSwitch.hidden=true;
+  if(overview)changeView(false);
+}
+wide.addEventListener('practice-ready',({detail:data})=>{
+  if(generalFailed)return;
+  if(Math.abs(data.position[0]-56.838080)>.00001||Math.abs(data.position[1]-60.597438)>.000015){
+    noOverview();return;
+  }
+  general=data;
+  bindPlayer(general,wide);
+  if(overview)changeView(true);
+},{once:true});
+wide.addEventListener('practice-error',noOverview);
 byId('surface').hidden=true;
 pano.addEventListener('practice-ready',e=>begin(e.detail),{once:true});
 pano.addEventListener('practice-error',()=>begin(null));
@@ -376,5 +424,9 @@ import('./visitors.js').then(({visitors})=>{
   drawPeople=visitors(byId('models'));
   drawSoon();
 }).catch(flat);
+wide.src='panorama/index.html?scene=placement&lat=56.838080&lon=60.597438&title=Общий+план+площади+1905+года';
 pano.src='panorama/index.html?scene=placement&lat=56.838018&lon=60.596477&title=Площадь+1905+года';
-setTimeout(()=>{if(!ready)begin(null)},20000);
+setTimeout(()=>{
+  if(!general)noOverview();
+  if(!ready)begin(null);
+},20000);

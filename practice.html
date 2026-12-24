@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="practice.css">
   <script type="module" src="practice.js"></script>
 </head>
-<body>
+<body class="overview">
   <header>
     <a class="back" href="index.html#historic" aria-label="К маршруту">← <span>К маршруту</span></a>
     <div><h1>Площадь 1905 года</h1><p>Исторический центр · Тренировка</p></div>
@@ -17,6 +17,7 @@
   <main>
     <section id="stage" aria-label="Интерактивная площадь">
       <iframe id="pano" title="Яндекс Панорама площади 1905 года"></iframe>
+      <iframe id="wide" title="Общий вид площади 1905 года"></iframe>
       <div id="backup" hidden></div>
       <div id="surface">
         <svg id="ground" aria-hidden="true"></svg>
@@ -39,10 +40,21 @@
           <svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
         </button>
       </div>
+      <button id="view-switch" type="button">К расстановке →</button>
       <div id="notice" role="status">Загружаем панораму…</div>
       <p id="offline" hidden>Учебная схема · Панорама недоступна</p>
     </section>
-    <aside>
+    <aside id="orientation">
+      <div class="label"><img src="assets/icon-target.png" alt=""> Перед расстановкой</div>
+      <h2>Осмотритесь на площади</h2>
+      <p>Перед вами здание администрации. Проследите взглядом фасад от одного края до другого и найдите башню с часами.</p>
+      <div class="mentor">
+        <h3><img src="assets/hugeicons_user-round.svg" alt=""> Виртуальный наставник</h3>
+        <p>Поверните панораму, чтобы увидеть, как устроена площадь зимой. В центре залит каток. Группу мы соберём на пешеходной площадке у входа.</p>
+      </div>
+      <button id="to-group">К расстановке →</button>
+    </aside>
+    <aside id="exercise">
       <div class="label"><img src="assets/icon-target.png" alt=""> <span id="eyebrow">Работа с группой</span></div>
       <h2 id="task">Расставьте экскурсантов</h2>
       <p id="brief">Перетащите пять фигурок в зоны на площади. В каждой могут стоять до двух человек. Оставьте проход к зданию свободным.</p>
