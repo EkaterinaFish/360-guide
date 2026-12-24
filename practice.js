@@ -424,8 +424,8 @@ import('./visitors.js').then(({visitors})=>{
   drawPeople=visitors(byId('models'));
   drawSoon();
 }).catch(flat);
-wide.src='panorama/index.html?scene=placement&lat=56.838080&lon=60.597438&title=Общий+план+площади+1905+года';
-pano.src='panorama/index.html?scene=placement&lat=56.838018&lon=60.596477&title=Площадь+1905+года';
+wide.src='panorama/index.html?rev=acf5847&scene=placement&lat=56.838080&lon=60.597438&title=Общий+план+площади+1905+года';
+pano.src='panorama/index.html?rev=acf5847&scene=placement&lat=56.838018&lon=60.596477&title=Площадь+1905+года';
 setTimeout(()=>{
   if(!general)noOverview();
   if(!ready)begin(null);
