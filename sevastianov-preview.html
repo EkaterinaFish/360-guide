@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дом Севастьянова · пробный панорамный просмотр</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f8;color:#21364f;font:16px Arial,sans-serif}.page{max-width:1180px;margin:auto;padding:28px 20px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}h1{font-size:clamp(22px,3vw,34px);margin:0}.back{color:#42658e;text-decoration:none}.viewer{position:relative;width:100%;height:min(68vh,680px);min-height:300px;overflow:hidden;border-radius:20px;background:#5896c9;cursor:grab;touch-action:pan-y}.viewer:active{cursor:grabbing}.image{position:absolute;top:0;left:0;width:300%;height:100%;object-fit:fill;max-width:none;user-select:none;pointer-events:none}.label{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:30px;background:#ffffffed;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}.turn{position:absolute;bottom:16px;width:48px;height:48px;border:0;border-radius:50%;background:#fffffff0;color:#315b84;font-size:25px;cursor:pointer}.left{left:16px}.right{right:16px}.info{margin:14px 0;color:#4b5e73;line-height:1.55}.hint{font-size:14px;color:#718096}@media(max-width:600px){.page{padding:16px 12px}.viewer{height:65vh;min-height:280px;border-radius:15px}.label{font-size:12px;top:12px}.top{align-items:flex-start}}
+</style>
+</head>
+<body><main class="page"><header class="top"><a class="back" href="index.html">← К тренажёру</a><h1>Дом Севастьянова</h1></header>
+<section class="viewer" id="viewer" aria-label="Пробный круговой обзор изображения">
+<img class="image" id="image" src="assets/sevastianov-panorama.jpg" alt="Дом Севастьянова и площадь вокруг него">
+<span class="label">Пробный просмотр · потяни изображение в сторону</span>
+<button class="turn left" type="button" aria-label="Повернуть влево">←</button><button class="turn right" type="button" aria-label="Повернуть вправо">→</button>
+</section><p class="info">Вращение работает мышью, пальцем и кнопками со стрелками. Края изображения соединяются при полном обороте.</p><p class="hint">Это панорамный просмотр широкого изображения. Вертикальный обзор пока ограничен самой фотографией.</p></main>
+<script>
+const viewer=document.getElementById('viewer'),image=document.getElementById('image'),arrows=viewer.querySelectorAll('button');let offset=0,drag=null;
+function render(){const width=viewer.clientWidth;if(width)image.style.transform=`translateX(${-width-offset}px)`}
+viewer.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;drag={x:event.clientX,offset};viewer.setPointerCapture(event.pointerId)});
+viewer.addEventListener('pointermove',event=>{if(!drag)return;offset=((drag.offset+drag.x-event.clientX)%viewer.clientWidth+viewer.clientWidth)%viewer.clientWidth;render()});
+viewer.addEventListener('pointerup',()=>{drag=null});viewer.addEventListener('pointercancel',()=>{drag=null});
+arrows[0].addEventListener('click',()=>{offset=(offset-viewer.clientWidth/4+viewer.clientWidth)%viewer.clientWidth;render()});
+arrows[1].addEventListener('click',()=>{offset=(offset+viewer.clientWidth/4)%viewer.clientWidth;render()});window.addEventListener('resize',render);render();
+</script></body></html>

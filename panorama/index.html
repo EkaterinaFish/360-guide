@@ -6,7 +6,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Панорама маршрута — Екатеринбург</title>
+    <title>Панорама тренировки — Дом Севастьянова</title>
 
     <link rel="stylesheet" href="style.css">
 
@@ -14,27 +14,81 @@
         src="https://api-maps.yandex.ru/2.1/?apikey=d1ed16a0-dbfd-4508-8525-e572a8acfb34&amp;lang=ru_RU">
     </script>
 
-    <script defer src="../lessons.js"></script>
-    <script defer src="square-points.js"></script>
+    <script defer src="group-placement.js"></script>
     <script defer src="app.js"></script>
 </head>
 <body>
 
+    <header class="header">
+        <h1>Веб-тренажёр Екатеринбург</h1>
+        <span id="progress">Пройдено: 0 / 1</span>
+    </header>
+
     <main class="trainer">
-        <div id="panorama" aria-label="Панорама выбранной остановки"></div>
-        <div id="study-points" role="group" aria-label="Учебные метки остановки" hidden>
-            <section id="point-card" aria-labelledby="point-title" hidden>
-                <button id="point-close" type="button" aria-label="Закрыть пояснение">×</button>
-                <div id="point-kind"></div>
-                <h2 id="point-title"></h2>
-                <p id="point-text"></p>
-            </section>
+
+        <div id="panorama" aria-label="Пробная панорама Дома Севастьянова"></div>
+        <div id="generated-panorama">
+            <img src="../assets/sevastianov-panorama.jpg" alt="Сгенерированная панорамная полоса Дома Севастьянова">
+            <p>Пробная панорама · перетаскивайте мышью или пальцем</p>
+            <button type="button" aria-label="Повернуть влево">←</button>
+            <button type="button" aria-label="Повернуть вправо">→</button>
         </div>
-        <button id="reset-view" type="button" aria-controls="panorama" hidden>Вернуть ракурс</button>
-        <img id="fallback-image" alt="" hidden>
+        <div id="group-placement" hidden>
+            <button type="button" class="group-reset">Собрать группу</button>
+        </div>
+        <template id="guide-figure">
+            <button class="guide-figure" type="button">
+                <svg viewBox="0 0 64 104" aria-hidden="true">
+                    <defs>
+                        <linearGradient x2="95%" y2="35%">
+                            <stop offset="0" stop-color="#fff"/>
+                            <stop offset=".47" stop-color="#fafcfc"/>
+                            <stop offset="1" stop-color="#a8b7bc"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="32" cy="99" rx="26" ry="5" fill="#132529" opacity=".38"/>
+                    <g>
+                        <rect x="19" y="58" width="12" height="39" rx="6"/>
+                        <rect x="33" y="58" width="12" height="39" rx="6"/>
+                        <rect x="10" y="34" width="12" height="35" rx="6" transform="rotate(10 16 35)"/>
+                        <rect x="42" y="34" width="12" height="35" rx="6" transform="rotate(-10 48 35)"/>
+                        <rect x="18" y="30" width="28" height="41" rx="12"/>
+                        <circle cx="32" cy="17" r="13"/>
+                    </g>
+                </svg>
+            </button>
+        </template>
+
         <p id="status" role="status">
             Загрузка панорамы...
         </p>
+
+        <button id="checkpoint"
+                class="checkpoint"
+                type="button"
+                aria-label="Открыть контрольную точку 1"
+                hidden>
+            1
+        </button>
+
     </main>
+
+    <dialog id="task-window">
+        <h2>Контрольная точка № 1</h2>
+
+        <p>
+            Это тестовое задание веб-тренажёра.
+            Осмотритесь на панораме.
+        </p>
+
+        <button id="complete-task" type="button">
+            Завершить задание
+        </button>
+
+        <button id="close-task" type="button">
+            Закрыть
+        </button>
+    </dialog>
+
 </body>
 </html>
