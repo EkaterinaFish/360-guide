@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Расстановка группы · Площадь 1905 года — 360° ГИД</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="practice.css">
+  <script type="module" src="practice.js"></script>
+</head>
+<body>
+  <header>
+    <a class="back" href="index.html#historic" aria-label="К маршруту">← <span>К маршруту</span></a>
+    <div><h1>Площадь 1905 года</h1><p>Исторический центр · Тренировка</p></div>
+    <div class="steps"><strong id="step">Задание 1 из 2</strong><div><i></i><i></i></div></div>
+  </header>
+  <main>
+    <section id="stage" aria-label="Интерактивная площадь">
+      <iframe id="pano" title="Яндекс Панорама площади 1905 года"></iframe>
+      <div id="backup" hidden></div>
+      <div id="surface">
+        <svg id="ground" aria-hidden="true"></svg>
+        <div id="tray" hidden></div>
+        <div id="zones"></div>
+        <canvas id="models" aria-hidden="true"></canvas>
+        <div id="handles" role="group" aria-label="Экскурсанты"></div>
+        <div id="target" hidden></div>
+      </div>
+      <div class="tools">
+        <button id="home" title="Вернуть исходный ракурс">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>
+          <span>Вернуть ракурс</span>
+        </button>
+        <button id="toggle" aria-pressed="true" title="Показать или скрыть зоны">
+          <svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Зоны
+        </button>
+        <button id="full" aria-label="На весь экран" title="На весь экран">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+        </button>
+      </div>
+      <div id="notice" role="status">Загружаем панораму…</div>
+      <p id="offline" hidden>Учебная схема · Панорама недоступна</p>
+    </section>
+    <aside>
+      <div class="label"><img src="assets/icon-target.png" alt=""> <span id="eyebrow">Работа с группой</span></div>
+      <h2 id="task">Расставьте экскурсантов</h2>
+      <p id="brief">Перетащите пять фигурок в зоны на площади. В каждой могут стоять до двух человек. Оставьте проход к зданию свободным.</p>
+      <div id="meter">
+        <div><span>На месте</span><strong id="count">0 из 5</strong></div>
+        <div id="segments"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="mentor">
+        <h3><img src="assets/hugeicons_user-round.svg" alt=""> Виртуальный наставник</h3>
+        <p id="message" aria-live="polite">Можно также выбрать фигурку, а затем нажать на свободное место в зоне.</p>
+        <button id="hint">Дать подсказку</button>
+      </div>
+      <div id="controls">
+        <button id="check" disabled>Проверить расстановку</button>
+        <div class="actions">
+          <button id="undo" disabled>↶ Отменить ход</button>
+          <button id="restart">Начать заново</button>
+        </div>
+        <a id="order" href="index.html?exercise=order#historic">Повторить порядок остановок →</a>
+      </div>
+    </aside>
+  </main>
+  <noscript>Для тренировки включите JavaScript в браузере.</noscript>
+</body>
+</html>
