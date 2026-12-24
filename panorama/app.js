@@ -12,6 +12,7 @@ const resetButton = document.getElementById("reset-view");
 const studyPoints = document.getElementById("study-points");
 const panoramaRoot = document.getElementById("panorama");
 const sceneId = parameters.get("scene");
+const placement = sceneId === "placement";
 const lesson = historicLessons.find(stop => stop.id === sceneId);
 const studyFrame = lesson ? {width: 720, height: 416, ...lesson.frame}
     : sceneId === "square1905" ? squareFrame : null;
@@ -27,6 +28,7 @@ function showStatus(message) {
 }
 
 function showFallback(message) {
+    if (placement) window.frameElement?.dispatchEvent(new CustomEvent("practice-error"));
     resetButton.hidden = true;
     studyPoints.hidden = true;
     panoramaRoot.hidden = true;
@@ -116,6 +118,14 @@ function init() {
                     }
                 );
                 status.hidden = true;
+                if (placement) {
+                    player.lookAt([56.837197, 60.597564, 22]);
+                    const head = player.getDirection()[0];
+                    player.setDirection([head, -4]);
+                    window.frameElement?.dispatchEvent(new CustomEvent("practice-ready", {
+                        detail: { player, head, position: scene.getPosition() }
+                    }));
+                }
                 if (studyFrame) prepareStudyView(player, scene);
                 const initialPanorama = player.getPanorama();
                 player.events.add("panoramachange", () => {
