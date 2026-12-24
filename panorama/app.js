@@ -1,116 +1,144 @@
-
 "use strict";
 
-const coordinates = [56.8389, 60.6057];
-
-const checkpoint = document.getElementById("checkpoint");
-const taskWindow = document.getElementById("task-window");
-const closeTask = document.getElementById("close-task");
-const completeTask = document.getElementById("complete-task");
-const progress = document.getElementById("progress");
+const parameters = new URLSearchParams(window.location.search);
+const coordinates = [
+    Number(parameters.get("lat")) || 56.838961,
+    Number(parameters.get("lon")) || 60.605783
+];
+const stopTitle = parameters.get("title") || "Дом Севастьянова";
+const fallbackImage = document.getElementById("fallback-image");
 const status = document.getElementById("status");
+const resetButton = document.getElementById("reset-view");
+const studyPoints = document.getElementById("study-points");
+const panoramaRoot = document.getElementById("panorama");
+const sceneId = parameters.get("scene");
+const lesson = historicLessons.find(stop => stop.id === sceneId);
+const studyFrame = lesson ? {width: 720, height: 416, ...lesson.frame}
+    : sceneId === "square1905" ? squareFrame : null;
 
-let player = null;
-let taskCompleted = false;
+document.title = "Панорама — " + stopTitle;
+if (parameters.has("photo")) {
+    fallbackImage.src = parameters.get("photo");
+}
 
 function showStatus(message) {
     status.textContent = message;
     status.hidden = false;
 }
 
+function showFallback(message) {
+    resetButton.hidden = true;
+    studyPoints.hidden = true;
+    panoramaRoot.hidden = true;
+    if (parameters.has("photo")) {
+        fallbackImage.alt = "Демонстрационное фото: " + stopTitle;
+        fallbackImage.hidden = false;
+        showStatus(message + " Показано фото остановки.");
+    } else {
+        showStatus(message);
+    }
+}
+
+// IPanorama: оставляем плееру исходную съёмку и управление обзором,
+// но не передаём связи с другими точками, включая быстрый переход по улице.
+function atOnePosition(source) {
+    return {
+        getAngularBBox: () => source.getAngularBBox(),
+        getCoordSystem: () => source.getCoordSystem(),
+        getDefaultDirection: () => source.getDefaultDirection(),
+        getDefaultSpan: () => source.getDefaultSpan(),
+        getName: () => source.getName(),
+        getPosition: () => source.getPosition(),
+        getTileLevels: () => source.getTileLevels(),
+        getTileSize: () => source.getTileSize(),
+        getConnectionArrows: () => [],
+        getConnectionMarkers: () => [],
+        getMarkers: () => [],
+        getGraph: () => null
+    };
+}
+
+function prepareStudyView(player, scene) {
+    const aim = () => lesson ? player.setDirection(studyFrame.direction) : player.lookAt([56.837197, 60.597564, 22]);
+    aim();
+    const reference = { direction: player.getDirection(), span: player.getSpan() };
+    panoramaRoot.style.width = "";
+    panoramaRoot.style.height = "";
+    player.fitToViewport();
+    if (studyFrame.zoom) {
+        const ratio = panoramaRoot.clientWidth / panoramaRoot.clientHeight;
+        const vertical = studyFrame.zoom;
+        const horizontal = 360 / Math.PI * Math.atan(ratio * Math.tan(vertical * Math.PI / 360));
+        player.setSpan([horizontal, vertical]);
+    }
+    const startSpan = player.getSpan();
+    resetButton.addEventListener("click", () => {
+        player.setSpan(startSpan);
+        aim();
+    });
+    resetButton.hidden = false;
+    // Если Яндекс заменит точку съёмки, прежние метки укажут на чужие детали.
+    if (lesson && scene.getPosition().slice(0, 2).some((n, i) => Math.abs(n - lesson.point[i]) > 0.000015)) {
+        showStatus("Ракурс съёмки изменился. Изучите детали в портфеле экскурсовода.");
+        return;
+    }
+    attachStudyPoints(player, reference, studyFrame);
+}
+
 function init() {
     if (!ymaps.panorama.isSupported()) {
-        showStatus(
-            "Ваш браузер не поддерживает отображение панорам."
-        );
+        showFallback("Ваш браузер не поддерживает отображение панорам.");
         return;
     }
 
     ymaps.panorama.locate(coordinates).then(
         function (panoramas) {
             if (panoramas.length === 0) {
-                showStatus(
-                    "В выбранной точке панорамы не найдены."
-                );
+                showFallback("Панорама Яндекс Карт рядом с этой остановкой не найдена.");
                 return;
             }
 
             try {
-                player = new ymaps.panorama.Player(
+                const scene = atOnePosition(panoramas[0]);
+                // На время вычисления направлений воспроизводим размеры кадра разметки.
+                if (studyFrame) {
+                    panoramaRoot.style.width = studyFrame.width + "px";
+                    panoramaRoot.style.height = studyFrame.height + "px";
+                }
+                const player = new ymaps.panorama.Player(
                     "panorama",
-                    panoramas[0],
+                    scene,
                     {
-                        direction: "auto"
+                        direction: "auto",
+                        hotkeysEnabled: false,
+                        controls: [],
+                        suppressMapOpenBlock: true
                     }
                 );
-
                 status.hidden = true;
-                checkpoint.hidden = false;
-                const group = mountGroupPlacement(player);
-
-                player.events.add("error", function () {
-                    checkpoint.hidden = true;
-                    group.setVisible(false);
-
-                    showStatus(
-                        "Произошла ошибка отображения панорамы."
-                    );
+                if (studyFrame) prepareStudyView(player, scene);
+                const initialPanorama = player.getPanorama();
+                player.events.add("panoramachange", () => {
+                    if (player.getPanorama() !== initialPanorama) player.setPanorama(initialPanorama);
                 });
-
-                player.events.add(
-                    "panoramachange",
-                    function () {
-                        const atCheckpoint = player.getPanorama() === panoramas[0];
-                        checkpoint.hidden = !atCheckpoint;
-                        group.setVisible(atCheckpoint);
-                    }
-                );
-
+                fallbackImage.hidden = true;
+                player.events.add("error", function () {
+                    showFallback("Произошла ошибка отображения панорамы.");
+                });
             } catch (error) {
-                checkpoint.hidden = true;
-                showStatus("Не удалось создать плеер панорамы.");
+                showFallback("Не удалось создать плеер панорамы.");
                 console.error(error);
             }
         },
         function (error) {
-            showStatus("Не удалось загрузить панораму.");
+            showFallback("Не удалось загрузить панораму.");
             console.error(error);
         }
     );
 }
 
-checkpoint.addEventListener("click", function () {
-    taskWindow.showModal();
-});
-
-closeTask.addEventListener("click", function () {
-    taskWindow.close();
-});
-
-completeTask.addEventListener("click", function () {
-    if (!taskCompleted) {
-        taskCompleted = true;
-
-        checkpoint.classList.add("completed");
-        checkpoint.textContent = "✓";
-
-        checkpoint.setAttribute(
-            "aria-label",
-            "Контрольная точка 1 выполнена"
-        );
-
-        progress.textContent = "Пройдено: 1 / 1";
-        completeTask.disabled = true;
-        completeTask.textContent = "Задание выполнено";
-    }
-
-    taskWindow.close();
-});
-
 if (typeof ymaps === "undefined") {
-    showStatus(
-        "API Яндекс Карт не загрузился. Проверьте подключение и API-ключ."
-    );
+    showFallback("API Яндекс Карт не загрузился. Проверьте подключение и API-ключ.");
 } else {
     ymaps.ready(init);
 }

@@ -347,9 +347,5 @@ function startRouteQuiz(mode) {
 document.querySelectorAll('[data-quiz]').forEach(button => {
   button.onclick = () => startRouteQuiz(button.dataset.quiz);
 });
-if (location.hash === '#historic' && new URLSearchParams(location.search).get('exercise') === 'order') {
-  history.replaceState(null, '', location.pathname + '#historic');
-  startRouteQuiz('Тренировка');
-}
 
 
