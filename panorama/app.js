@@ -9,7 +9,6 @@ const closeTask = document.getElementById("close-task");
 const completeTask = document.getElementById("complete-task");
 const progress = document.getElementById("progress");
 const status = document.getElementById("status");
-const generatedPanorama = document.getElementById("generated-panorama");
 
 let player = null;
 let taskCompleted = false;
@@ -19,50 +18,7 @@ function showStatus(message) {
     status.hidden = false;
 }
 
-const generatedImage = generatedPanorama.querySelector("img");
-const generatedControls = generatedPanorama.querySelectorAll("button");
-let panoramaOffset = 0;
-let dragStart = null;
-
-function renderGeneratedPanorama() {
-    const width = generatedPanorama.clientWidth;
-    if (!width) return;
-    generatedImage.style.transform = `translateX(${-width - panoramaOffset}px)`;
-}
-
-generatedPanorama.addEventListener("pointerdown", event => {
-    if (event.target.closest("button")) return;
-    dragStart = {x: event.clientX, offset: panoramaOffset};
-    generatedPanorama.setPointerCapture(event.pointerId);
-});
-
-generatedPanorama.addEventListener("pointermove", event => {
-    if (!dragStart) return;
-    panoramaOffset = ((dragStart.offset - event.clientX + dragStart.x) % generatedPanorama.clientWidth + generatedPanorama.clientWidth) % generatedPanorama.clientWidth;
-    renderGeneratedPanorama();
-});
-
-generatedPanorama.addEventListener("pointerup", () => { dragStart = null; });
-generatedControls[0].addEventListener("click", () => {
-    panoramaOffset = (panoramaOffset - generatedPanorama.clientWidth / 4 + generatedPanorama.clientWidth) % generatedPanorama.clientWidth;
-    renderGeneratedPanorama();
-});
-generatedControls[1].addEventListener("click", () => {
-    panoramaOffset = (panoramaOffset + generatedPanorama.clientWidth / 4) % generatedPanorama.clientWidth;
-    renderGeneratedPanorama();
-});
-window.addEventListener("resize", renderGeneratedPanorama);
-renderGeneratedPanorama();
-
 function init() {
-    if (new URLSearchParams(location.search).has("trial")) {
-        document.querySelector(".header h1").textContent = "Пробная панорама · Дом Севастьянова";
-        checkpoint.hidden = true;
-        generatedPanorama.hidden = false;
-        renderGeneratedPanorama();
-        return;
-    }
-    generatedPanorama.hidden = true;
     if (!ymaps.panorama.isSupported()) {
         showStatus(
             "Ваш браузер не поддерживает отображение панорам."

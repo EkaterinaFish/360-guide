@@ -43,56 +43,6 @@ body {
     height: 100%;
 }
 
-#generated-panorama {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background: #83b5dd;
-    touch-action: pan-y;
-    cursor: grab;
-}
-#generated-panorama[hidden] { display: none; }
-
-#generated-panorama:active { cursor: grabbing; }
-#generated-panorama img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 300%;
-    height: 100%;
-    object-fit: fill;
-    max-width: none;
-    user-select: none;
-    pointer-events: none;
-}
-#generated-panorama p {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    border-radius: 999px;
-    padding: 9px 16px;
-    background: #fffffff0;
-    color: #23374f;
-    white-space: nowrap;
-    font: 600 14px Arial, sans-serif;
-    pointer-events: none;
-}
-#generated-panorama button {
-    position: absolute;
-    bottom: 18px;
-    width: 46px;
-    height: 46px;
-    border: 0;
-    border-radius: 50%;
-    background: #ffffffed;
-    color: #334e70;
-    font-size: 24px;
-}
-#generated-panorama button:first-of-type { left: 18px; }
-#generated-panorama button:last-of-type { right: 18px; }
-
 #group-placement {
     position: absolute;
     inset: 0;
